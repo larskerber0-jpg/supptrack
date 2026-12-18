@@ -1,5 +1,5 @@
-const C = "supptrack-6";
-const DATEIEN = ["./", "index.html", "app.css?v=6", "app.js?v=6", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png"];
+const C = "supptrack-7";
+const DATEIEN = ["./", "index.html", "app.css?v=7", "app.js?v=7", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(DATEIEN))); });
 self.addEventListener("activate", e => self.clients.claim());
 // erst Netz (Updates kommen an), ohne Netz aus dem Speicher

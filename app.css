@@ -130,3 +130,7 @@ nav button.on svg{animation:wip .5s cubic-bezier(.3,1.7,.5,1)}@keyframes wip{fro
 html[data-z=morgen]{--warm:#FFB36B;--wm:55%;--zg:1.35}html[data-z=tag]{--wm:0%;--zg:1}html[data-z=abend]{--warm:#FF7E67;--wm:45%;--zg:1.15}html[data-z=nacht]{--wm:0%;--zg:.65}
 #glow i{background:color-mix(in srgb,var(--ac) calc(100% - var(--wm,0%)),var(--warm,var(--ac)));opacity:calc(var(--gl)*var(--zg,1));transition:opacity 1.5s,background 1.5s}
 #glow i+i{background:var(--ac2);opacity:calc(var(--gl)*.6*var(--zg,1))}
+/* v7: iPhone-Textmarkierung aus, Statusleiste */
+html,body,main,nav,#toast,.item,.check,.card,button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:12;pointer-events:none}

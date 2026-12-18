@@ -299,6 +299,7 @@ addEventListener("pointerdown", e => {
 });
 const loslassen = () => { if (!hold) return; clearTimeout(hold.t); hold.b.classList.remove("holding"); hold = null; if (!hinweis) { hinweis = true; toast("Zum Abhaken kurz gedrückt halten"); } };
 ["pointerup", "pointercancel", "pointerleave"].forEach(n => addEventListener(n, loslassen, true));
+addEventListener("selectstart", e => { if (hold || (e.target.parentElement || e.target).closest?.(".item, .hero, nav")) e.preventDefault(); });
 addEventListener("contextmenu", e => { if (e.target.closest("[data-hold]")) e.preventDefault(); });
 setInterval(() => { if (tab === "heute" && !hold && !$("#sheet").classList.contains("open") && document.visibilityState === "visible") render(); }, 30000);
 let drag = null;
