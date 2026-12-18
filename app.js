@@ -21,6 +21,7 @@ const NAV = {
   mehr: ["Mehr", '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>']
 };
 const svg = (p, extra = "") => `<svg viewBox="0 0 24 24" ${extra}>${p}</svg>`;
+const HR = '<svg class="hr" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20"/></svg>';
 const HAKEN = svg('<path d="M4.500 12.500l5 5L19.500 7"/>');
 const FARBEN = { nacht: ["Nachtblau", "#080C14", "#55A6FF", "#8B7CFF"], orange: ["Schwarz-Orange", "#0B0C0F", "#FF8A55", "#FF4F6D"], mint: ["Dunkelgrün", "#071A19", "#A8F0CC", "#3FC9B0"], hell: ["Hell", "#F1F2F5", "#2F6FE4", "#7A5AF8"] };
 
@@ -55,6 +56,7 @@ const quote = d => { const t = S.log[d] || {}, p = geplant(d); return p.length ?
 const rate = x => x.zs.length * tageVon(x).length / 7;
 const TAGE = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 const tageText = x => x.tage?.length && x.tage.length < 7 ? [1, 2, 3, 4, 5, 6, 0].filter(i => x.tage.includes(i)).map(i => TAGE[i]).join(" ") : "täglich";
+const pill3d = (z = 1, cls = "") => `<div class="pill ${cls}" style="--z:${z}"><div class="pl">${Array.from({ length: 15 }, (_, i) => `<i style="transform:translateZ(${(i - 7) * 2.6}px);--b:${(Math.abs(i - 7) / 7).toFixed(2)}"></i>`).join("")}</div></div>`;
 const zt = z => `<span class="zt"><input type="time" name="z" value="${z}" required><button type="button" data-zdel aria-label="Uhrzeit entfernen">✕</button></span>`;
 const kreis = (r, w, q, farbe, klasse = "") => { const u = 2 * Math.PI * r; return `<circle class="${klasse}" cx="50%" cy="50%" r="${r}" stroke="${farbe}" stroke-width="${w}" stroke-dasharray="${u}" stroke-dashoffset="${u * (1 - q)}" ${q ? "" : 'opacity="0"'}/>`; };
 let ringAlt = 0, feierFlag = false;
@@ -69,10 +71,11 @@ function heute() {
   let h = kopf(d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }), istHeute ? "Heute" : sel < iso(new Date()) ? "Rückblick" : "Ausblick", S.demo ? '<span class="tag">Beispieldaten</span>' : "");
   h += `<div class="week">${[-6, -5, -4, -3, -2, -1, 0].map(i => { const t = tag(i), k = iso(t); return `<button class="day ${k === sel ? "sel" : ""}" data-day="${k}">${t.toLocaleDateString("de-DE", { weekday: "short" }).slice(0, 2)}<span class="r"><svg width="32" height="32"><circle cx="16" cy="16" r="14" stroke="var(--ln)" stroke-width="3"/>${kreis(14, 3, quote(k), "var(--ac)")}</svg>${t.getDate()}</span></button>`; }).join("")}</div>`;
   if (S.demo) h += `<div class="card hint"><div class="grow"><strong>Das sind Beispieldaten</strong><div class="mu">Probier alles aus, dann starte mit deiner eigenen Routine.</div></div><button class="mini" data-leer>Selbst starten</button></div>`;
-  if (!p.length) return h + `<div class="card empty">${aktiv().length ? "<strong>Heute ist nichts geplant</strong><p class=\"mu\">Für diesen Tag steht nichts in deiner Routine.</p>" : "<strong>Noch keine Produkte</strong><p class=\"mu\">Leg dein erstes Supplement an.</p><button class=\"cta\" data-neu>Produkt anlegen</button>"}</div>`;
+  if (!p.length) return h + `<div class="card empty">${pill3d(.9)}${aktiv().length ? "<strong>Heute ist nichts geplant</strong><p class=\"mu\">Für diesen Tag steht nichts in deiner Routine.</p>" : "<strong>Noch keine Produkte</strong><p class=\"mu\">Leg dein erstes Supplement an.</p><button class=\"cta\" data-neu>Produkt anlegen</button>"}</div>`;
   const u = 2 * Math.PI * 96;
   let oben = "";
-  if (S.hero === "ring") oben = `<div class="ring"><svg width="218" height="218"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--ac)"/><stop offset="1" stop-color="var(--ac2)"/></linearGradient></defs><circle cx="109" cy="109" r="96" stroke="var(--ln)" stroke-width="16"/><circle class="arc" cx="109" cy="109" r="96" stroke="url(#g)" stroke-width="16" stroke-dasharray="${u}" stroke-dashoffset="${u * (1 - ringAlt)}" data-to="${u * (1 - n / p.length)}" ${n || ringAlt ? "" : 'opacity="0"'}/></svg><div class="mid"><div class="num"><span data-count="${n}">${n}</span><em>/${p.length}</em></div><div class="mu">genommen</div></div></div>`;
+  if (S.hero === "ring") { const N = p.length, U = 2 * Math.PI * 96, L = N === 1 ? U : Math.max(4, U / N - (N > 12 ? 18 : 24));
+    oben = `<div class="ring"><svg width="218" height="218"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--ac)"/><stop offset="1" stop-color="var(--ac2)"/></linearGradient></defs>${p.map((x, i) => { const st = status(x.k); return `<circle class="sg ${st === "done" ? "on" : st === "skip" ? "sk" : ""}${frisch === x.k ? " neu" : ""}" cx="109" cy="109" r="96" stroke-width="16" stroke-linecap="round" fill="none" stroke-dasharray="${L} ${U - L}" stroke-dashoffset="${-(i * U / N + (N > 1 ? 12 : 0))}" style="--d:${(i * .09).toFixed(2)}s"/>`; }).join("")}</svg><div class="mid"><div class="num"><span data-count="${n}">${n}</span><em>/${p.length}</em></div><div class="mu">genommen</div></div></div>`; }
   if (S.hero === "zeit") oben = `<div class="kick">${next ? "Als Nächstes" : "Alles erledigt"}</div><div class="clock">${next ? next.z : "✓"}</div>`;
   const btn = next ? `<div class="next"><div class="mu">${next.z} Uhr · ${esc(next.m)}</div><strong>${esc(next.n)}</strong></div><button class="cta" data-take="${next.k}">Als genommen markieren</button><button class="link" data-skip="${next.k}">Heute überspringen</button>`
     : `<div class="next"><strong>Alles erledigt</strong><div class="mu">${n} von ${p.length} genommen</div></div>`;
@@ -82,12 +85,12 @@ function heute() {
   const zeiten = [...new Set(p.map(x => x.z))], jetzt = new Date().getHours() * 60 + new Date().getMinutes();
   h += `<h2>Tagesband <small>${offen.length} offen</small></h2><div class="card" style="padding:20px 14px 14px"><div class="band"><div class="base"></div><div class="fill" style="width:${istHeute ? pos(Math.min(bis, Math.max(von, jetzt))) : sel < iso(new Date()) ? "100%" : "0"}"></div>` +
     (istHeute && jetzt > von && jetzt < bis ? `<div class="now" style="left:${pos(jetzt)}"><b>JETZT</b></div>` : "") +
-    zeiten.map(z => { const g = p.filter(x => x.z === z); return `<span class="node ${g.every(x => status(x.k) === "done") ? "done" : g.every(x => status(x.k)) ? "skip" : ""}" style="left:${pos(mins(z))}"></span><label style="left:${pos(mins(z))}">${z}</label>`; }).join("") + `</div></div>`;
+    zeiten.map(z => { const g = p.filter(x => x.z === z); return `<span class="node ${istHeute && mins(z) <= jetzt && !g.every(x => status(x.k)) ? "due " : ""}${g.every(x => status(x.k) === "done") ? "done" : g.every(x => status(x.k)) ? "skip" : ""}" style="left:${pos(mins(z))}"></span><label style="left:${pos(mins(z))}">${z}</label>`; }).join("") + `</div></div>`;
 
   [["Morgens", 0, 660], ["Mittags", 660, 1020], ["Abends", 1020, 1440]].forEach(([name, a, b]) => {
-    const g = p.filter(x => mins(x.z) >= a && mins(x.z) < b);
+    const g = p.filter(x => mins(x.z) >= a && mins(x.z) < b).sort((p1, p2) => !!status(p1.k) - !!status(p2.k));
     if (!g.length) return;
-    h += `<div><h2>${name} <small>${g.filter(x => status(x.k) === "done").length} / ${g.length}</small></h2>${g.map(x => { const s = status(x.k), spaet = istHeute && !s && mins(x.z) + 60 < new Date().getHours() * 60 + new Date().getMinutes(); return `<div class="card item ${s ? "done" : ""} ${frisch === x.k ? "fresh" : ""}"><span class="ico" style="--h:${x.h}">${svg(ICON[x.f])}</span><button class="grow" data-info="${x.id}"><strong>${esc(x.n)}</strong><span class="mu">${x.z} · ${esc(x.m)}${s === "skip" ? " · übersprungen" : spaet ? ' · <span class="late">überfällig</span>' : ""}</span></button><button class="check ${s === "done" ? "on" : s === "skip" ? "skip" : ""} ${frisch === x.k ? "fresh" : ""}" data-take="${x.k}" aria-label="${esc(x.n)} abhaken">${s === "skip" ? svg('<path d="M7 12h10"/>') : HAKEN}</button></div>`; }).join("")}</div>`;
+    h += `<div><h2>${name} <small>${g.filter(x => status(x.k) === "done").length} / ${g.length}</small></h2>${g.map(x => { const s = status(x.k), spaet = istHeute && !s && mins(x.z) + 60 < new Date().getHours() * 60 + new Date().getMinutes(); return `<div class="card item ${s ? "done" : ""} ${frisch === x.k ? "fresh" : ""}" data-key="${x.k}"><span class="ico" style="--h:${x.h}">${svg(ICON[x.f])}</span><button class="grow" data-info="${x.id}"><strong>${esc(x.n)}</strong><span class="mu">${x.z} · ${esc(x.m)}${s === "skip" ? " · übersprungen" : spaet ? ' · <span class="late">überfällig</span>' : ""}</span></button><button class="check ${s === "done" ? "on" : s === "skip" ? "skip" : ""} ${frisch === x.k ? "fresh" : ""}" ${s ? `data-take="${x.k}"` : `data-hold="${x.k}"`} aria-label="${esc(x.n)} abhaken">${s ? "" : HR}${s === "skip" ? svg('<path d="M7 12h10"/>') : HAKEN}</button></div>`; }).join("")}</div>`;
   });
   return h;
 }
@@ -95,7 +98,7 @@ function heute() {
 function produkte() {
   const p = aktiv().sort((a, b) => a.n.localeCompare(b.n)), arch = S.p.filter(x => x.arch);
   let h = kopf(`${p.length} aktiv`, "Produkte", plus);
-  h += p.map(x => `<button class="card item" style="width:100%;--h:${x.h}" data-info="${x.id}"><span class="ico">${svg(ICON[x.f])}</span><span class="grow"><strong>${esc(x.n)}</strong><span class="mu">${esc(x.m)} · ${x.zs.join(", ")} · ${tageText(x)}</span>${x.v != null && x.g ? `<div class="bar"><i style="width:${Math.min(100, x.v / x.g * 100)}%"></i></div>` : ""}</span></button>`).join("") || `<div class="card empty mu">Noch keine Produkte.</div>`;
+  h += p.map(x => `<button class="card item" style="width:100%;--h:${x.h}" data-info="${x.id}"><span class="ico">${svg(ICON[x.f])}</span><span class="grow"><strong>${esc(x.n)}</strong><span class="mu">${esc(x.m)} · ${x.zs.join(", ")} · ${tageText(x)}</span>${x.v != null && x.g ? `<div class="bar"><i style="width:${Math.min(100, x.v / x.g * 100)}%"></i></div>` : ""}</span></button>`).join("") || `<div class="card empty">${pill3d(.9)}<p class="mu">Noch keine Produkte.</p></div>`;
   if (arch.length) h += `<h2>Archiv</h2>` + arch.map(x => `<button class="card item done" style="width:100%;--h:${x.h}" data-info="${x.id}"><span class="ico">${svg(ICON[x.f])}</span><span class="grow"><strong>${esc(x.n)}</strong></span></button>`).join("");
   return h;
 }
@@ -139,6 +142,28 @@ function mehr() {
     `<div><p class="mu" style="margin-top:18px">Alles bleibt auf diesem Gerät. Kein Konto, kein Tracking. SuppTrack gibt keine Gesundheits- oder Dosierungsempfehlungen.</p></div>`;
 }
 
+const segL = N => N === 1 ? 603.19 : Math.max(4, 603.19 / N - (N > 12 ? 18 : 24));
+function segPunkt(i, N, rect) {
+  const U = 603.19, s0 = i * U / N + (N > 1 ? 12 : 0) + segL(N) / 2, th = (s0 / U * 360 - 90) * Math.PI / 180, R = 96 * rect.width / 218;
+  return [rect.x + rect.width / 2 + R * Math.cos(th), rect.y + rect.height / 2 + R * Math.sin(th)];
+}
+function flug(r0, key) {
+  if (S.anim === "aus") return;
+  const x0 = r0.x + r0.width / 2, y0 = r0.y + r0.height / 2, ring = $(".ring");
+  let x1, y1, ziel = "ring";
+  const rr = ring?.getBoundingClientRect();
+  if (rr && rr.top > 40 && rr.bottom < innerHeight - 90) { const l = geplant(sel), i = l.findIndex(q => q.k === key); [x1, y1] = segPunkt(i, l.length, rr); }
+  else { const n = $("#nav button"), q = n.getBoundingClientRect(); x1 = q.x + q.width / 2; y1 = q.y + 14; ziel = "nav"; }
+  const f = document.createElement("div"); f.className = "fly"; document.body.append(f);
+  const mx = (x0 + x1) / 2 + (x1 > x0 ? 30 : -30), my = Math.min(y0, y1) - 80, t = (x, y, rot, sc) => `translate(${x - 17}px,${y - 8}px) rotate(${rot}deg) scale(${sc})`;
+  f.animate([{ transform: t(x0, y0, 0, .8), offset: 0 }, { transform: t(mx, my, 220, 1.6), offset: .45 }, { transform: t(x1, y1, 440, .35), opacity: .85, offset: 1 }], { duration: 650, easing: "cubic-bezier(.4,.05,.3,1)", fill: "forwards" })
+    .onfinish = () => { f.remove(); effekt(x1, y1); if (ziel === "nav") $("#nav button.on svg")?.animate([{ transform: "scale(1)" }, { transform: "scale(1.5)" }, { transform: "scale(1)" }], { duration: 400 }); };
+}
+function mitFlip(fn) {
+  const first = {}; document.querySelectorAll(".item[data-key]").forEach(e => first[e.dataset.key] = e.getBoundingClientRect().top);
+  fn();
+  document.querySelectorAll(".item[data-key]").forEach(e => { const d = first[e.dataset.key] - e.getBoundingClientRect().top; if (d) e.animate([{ transform: `translateY(${d}px)`, zIndex: 2 }, { transform: "none", zIndex: 2 }], { duration: 560, easing: "cubic-bezier(.3,1.25,.4,1)" }); });
+}
 function zaehl() {
   document.querySelectorAll("[data-count]").forEach(el => {
     const to = +el.dataset.count, eur = el.dataset.eur !== undefined, t0 = performance.now(); if (!to) return;
@@ -147,7 +172,7 @@ function zaehl() {
   });
 }
 function render(neu) {
-  document.documentElement.dataset.t = S.thema;
+  document.documentElement.dataset.t = S.thema; { const hr = new Date().getHours(); document.documentElement.dataset.z = hr < 5 || hr >= 21 ? "nacht" : hr < 11 ? "morgen" : hr < 17 ? "tag" : "abend"; }
   $('meta[name="theme-color"]').content = FARBEN[S.thema][1];
   const app = $("#app");
   app.className = neu === "tag" ? "in tag" : neu ? "in" : "";
@@ -158,7 +183,7 @@ function render(neu) {
   if (arc) { arc.getBoundingClientRect(); arc.style.strokeDashoffset = arc.dataset.to; const p = geplant(sel); ringAlt = p.length ? p.filter(x => status(x.k) === "done").length / p.length : 0; if (ringAlt) arc.removeAttribute("opacity"); }
   frisch = null;
   if (neu === true) zaehl();
-  if (feierFlag) { feierFlag = false; const hh = $(".hero"); if (hh) { hh.classList.add("feier"); const q = hh.getBoundingClientRect(); if (S.anim !== "aus") { effekt(q.x + q.width / 2, q.y + 120, "konfetti"); setTimeout(() => effekt(q.x + q.width / 2, q.y + 120, "funken"), 260); } } }
+  if (feierFlag) { feierFlag = false; setTimeout(() => { const hh = $(".hero"); if (hh) { hh.classList.add("feier"); const q = hh.getBoundingClientRect(); if (S.anim !== "aus") { effekt(q.x + q.width / 2, q.y + 120, "konfetti"); setTimeout(() => effekt(q.x + q.width / 2, q.y + 120, "funken"), 260); } } }, 650); }
 }
 
 function effekt(x, y, art = S.anim) {
@@ -189,10 +214,10 @@ function setze(id, wert, el) {
   const neu = alt === wert || (wert === "done" && alt) ? undefined : wert;
   if (x.v != null) { if (alt === "done") x.v++; if (neu === "done" && x.v > 0) x.v--; }
   if (neu) t[id] = neu; else delete t[id];
-  if (neu === "done") { frisch = id; const r = el.getBoundingClientRect(); effekt(r.x + r.width / 2, r.y + r.height / 2); }
+  const r0 = el.getBoundingClientRect(); if (neu === "done") frisch = id;
   feierFlag = neu === "done" && geplant(sel).every(q => S.log[sel]?.[q.k] === "done");
-  save(); render();
-  toast(neu === "done" ? `${x.n} genommen` : neu === "skip" ? "Übersprungen" : "Wieder offen", () => { if (alt) t[id] = alt; else delete t[id]; x.v = vAlt; save(); render(); });
+  save(); mitFlip(() => render()); if (neu === "done") flug(r0, id);
+  toast(neu === "done" ? `${x.n} genommen` : neu === "skip" ? "Übersprungen" : "Wieder offen", () => { if (alt) t[id] = alt; else delete t[id]; x.v = vAlt; save(); mitFlip(() => render()); });
 }
 
 const sheet = html => { $("#sheet").innerHTML = html ? `<div class="panel"><div class="grip"></div>${html}</div>` : ""; $("#sheet").classList.toggle("open", !!html); };
@@ -266,11 +291,21 @@ document.addEventListener("submit", e => {
   else S.p.push({ id: Date.now(), h: ["#8B7CFF", "#FFB454", "#3FD0C9", "#FF6F91", "#55A6FF", "#7ED957"][S.p.length % 6], ...daten });
   save(); sheet(""); render(true); toast("Gespeichert");
 });
+let hold = null, hinweis = false;
+addEventListener("pointerdown", e => {
+  const b = e.target.closest("[data-hold]"); if (!b) return;
+  b.classList.add("holding");
+  hold = { b, t: setTimeout(() => { const k = b.dataset.hold; hold = null; b.classList.remove("holding"); navigator.vibrate?.(15); setze(k, "done", b); }, 480) };
+});
+const loslassen = () => { if (!hold) return; clearTimeout(hold.t); hold.b.classList.remove("holding"); hold = null; if (!hinweis) { hinweis = true; toast("Zum Abhaken kurz gedrückt halten"); } };
+["pointerup", "pointercancel", "pointerleave"].forEach(n => addEventListener(n, loslassen, true));
+addEventListener("contextmenu", e => { if (e.target.closest("[data-hold]")) e.preventDefault(); });
+setInterval(() => { if (tab === "heute" && !hold && !$("#sheet").classList.contains("open") && document.visibilityState === "visible") render(); }, 30000);
 let drag = null;
 addEventListener("touchstart", e => { const p = e.target.closest(".panel"); if (p && p.scrollTop <= 0 && !e.target.closest("input")) drag = { y: e.touches[0].clientY, p, dy: 0 }; }, { passive: true });
 addEventListener("touchmove", e => { if (!drag) return; drag.dy = e.touches[0].clientY - drag.y; if (drag.dy > 0) { drag.p.style.transition = "none"; drag.p.style.transform = `translateY(${drag.dy}px)`; } }, { passive: true });
 addEventListener("touchend", () => { if (!drag) return; const { p, dy } = drag; drag = null; p.style.transition = "transform .3s"; if (dy > 120) { p.style.transform = "translateY(100%)"; setTimeout(() => sheet(""), 250); } else p.style.transform = ""; });
-const intro = $("#intro");
-if (sessionStorage.intro) intro.remove(); else { sessionStorage.intro = 1; setTimeout(() => intro.classList.add("weg"), 1300); setTimeout(() => intro.remove(), 1900); }
+const intro = $("#intro"); intro.firstElementChild.insertAdjacentHTML("afterbegin", pill3d(1.25));
+if (sessionStorage.intro) intro.remove(); else { sessionStorage.intro = 1; setTimeout(() => intro.classList.add("weg"), 2500); setTimeout(() => intro.remove(), 3100); }
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 render(true);
