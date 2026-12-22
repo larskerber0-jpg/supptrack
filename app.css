@@ -147,7 +147,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .danger{color:#FF6B6B}
 .tage .tb{padding:11px 0;border-radius:12px;border:2px solid var(--ln);font-size:13px;font-weight:700;color:var(--mu)}.tage .tb.on{border-color:var(--ac);color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
 .swatches{grid-template-columns:repeat(3,1fr)}.sw{padding:10px}.sw span::after{display:none}.sw strong{font-size:14px}
-nav button{font-size:10.5px;letter-spacing:-.1px}
+nav button{font-size:10px;letter-spacing:-.35px;min-width:0;padding-left:0;padding-right:0}
 .check.on{pointer-events:none}
 textarea,select{-webkit-user-select:text;user-select:text}
 #intro>div{position:relative;text-align:center}
@@ -156,3 +156,25 @@ textarea,select{-webkit-user-select:text;user-select:text}
 @keyframes shock{from{opacity:.8;transform:scale(.4)}to{opacity:0;transform:scale(3.4)}}
 #intro b{animation:none}#intro b span{display:inline-block;animation:up .6s both}
 #intro b small{display:block;margin-top:10px;font-size:16px;font-weight:500;letter-spacing:0;color:var(--mu);animation:up .6s 1.9s both}
+/* v9: Wochen, Streak, Ziele, Mehr, Katalog */
+.wwrap{margin:0}.weeks{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.weeks::-webkit-scrollbar{display:none}
+.weeks .week{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}.day.jetzt{color:var(--ac);font-weight:800}
+.zur{display:block;margin:8px auto 0;padding:7px 16px;border-radius:99px;border:1px solid var(--ac);color:var(--ac);font-size:13px;font-weight:700}
+.streak{display:flex;align-items:center;justify-content:center;gap:7px;margin:10px 0 0;font-weight:700}.streak b{font-size:22px;color:#FFB454}
+.punkt{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--h);margin-right:8px}
+.tzh.t0 svg{color:#FFB454}.tzh.t1 svg{color:#FFD166}.tzh.t2 svg{color:#FF8A65}.tzh.t3 svg{color:#8B7CFF}.tzh.t4 svg{color:#6E9BFF}
+.ziele{margin-top:12px}.ziel{margin:12px 0}.ziel>div:first-child,.wert>div:first-child{display:flex;justify-content:space-between;gap:10px}
+.knopf{display:flex;gap:8px;margin-top:8px}.knopf button{padding:8px 14px;border-radius:12px;border:1px solid var(--ln);font-weight:700;font-size:13px}
+.rech .gross{font-size:40px;font-weight:800;letter-spacing:-1.5px;margin:2px 0 12px;color:var(--ac)}
+.wert{padding:10px 0;border-bottom:1px solid var(--ln)}.wert:last-child{border:0}.wert small{color:var(--mu)}.bar.ueber i{background:#FFB454}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px}.zwei small{display:block;color:var(--mu)}.zwei b{font-size:19px}
+.tipp{margin:12px 0 4px;font-size:14px;line-height:1.45;color:var(--mu)}.klein{font-size:12px;margin:14px 4px 0;line-height:1.5}
+.profil{display:flex;align-items:center;gap:14px;width:100%;text-align:left}.profil strong{display:block;font-size:19px}.profil .mu{display:block}
+.ava{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--on);background:linear-gradient(135deg,var(--ac),var(--ac2));flex:none}
+.kacheln{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.kacheln .card{text-align:center;padding:14px 6px;margin:0}.kacheln b{display:block;font-size:22px}.kacheln small{color:var(--mu);font-size:11px}
+.liste{padding:2px 14px}.reihe{display:flex;align-items:center;gap:12px;width:100%;padding:13px 0;border-bottom:1px solid var(--ln);text-align:left;font-weight:600}.reihe:last-child{border:0}.reihe .mu{font-weight:500;font-size:13px}
+.ri{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--h) 20%,transparent);color:var(--h);flex:none}.ri svg{width:19px;height:19px}.pf{width:16px;height:16px;color:var(--mu);flex:none}
+.kat{display:flex;align-items:center;gap:12px;width:100%;padding:8px 0;border-bottom:1px solid var(--ln);text-align:left;font-weight:600}.kat b{color:var(--ac);font-size:22px}.ico.klein{width:34px;height:34px;border-radius:11px}.ico.klein svg{width:18px;height:18px}
+h4{margin:14px 0 4px;color:var(--mu);font-size:13px;text-transform:uppercase;letter-spacing:.6px}
+.wm{display:flex;align-items:center;gap:6px}.f .wm input{width:96px;padding:8px 10px}
+.f input[type=search]{-webkit-appearance:none;appearance:none}
