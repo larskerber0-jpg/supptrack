@@ -396,7 +396,7 @@ function form(id, vorlage) {
   <div class="f"><span>Wiederholung</span><select name="rep"><option value="t" ${rep === "t" ? "selected" : ""}>Täglich</option><option value="w" ${rep === "w" ? "selected" : ""}>Bestimmte Wochentage</option><option value="i" ${rep === "i" ? "selected" : ""}>Alle paar Tage</option></select>
     <div id="rw" class="tage" style="margin-top:10px" ${rep === "w" ? "" : "hidden"}>${[1, 2, 3, 4, 5, 6, 0].map(i => `<label><input type="checkbox" name="tag" value="${i}" ${!x.tage.length || x.tage.includes(i) ? "checked" : ""}><div>${TAGE[i]}</div></label>`).join("")}</div>
     <div id="ri" class="two" style="margin-top:10px" ${rep === "i" ? "" : "hidden"}><label class="f" style="margin:0"><span>Alle … Tage</span><input type="number" name="int" min="2" max="60" inputmode="numeric" value="${x.int > 1 ? x.int : 5}"></label><label class="f" style="margin:0"><span>Erster Tag</span><input type="date" name="start" value="${x.start || iso(new Date())}"></label></div></div>
-  ${x.w.length ? `<div class="f"><span>Wirkstoff pro Stück oder Portion (laut Packung)</span><div class="card" style="padding:4px 14px">${x.w.map(w => `<div class="line"><span>${esc(w.n)}</span><span class="wm"><input type="number" step="any" min="0" inputmode="decimal" name="wa${x.w.indexOf(w)}" value="${w.a || ""}" placeholder="Menge" aria-label="${esc(w.n)} Menge"> ${esc(w.u)}</span></div>`).join("")}</div></div>` : ""}
+  ${x.w.length ? `<div class="f"><span>Wirkstoff pro Einnahme (alle Stück zusammen)</span><div class="card" style="padding:4px 14px">${x.w.map(w => `<div class="line"><span>${esc(w.n)}</span><span class="wm"><input type="number" step="any" min="0" inputmode="decimal" name="wa${x.w.indexOf(w)}" value="${w.a || ""}" placeholder="Menge" aria-label="${esc(w.n)} Menge"> ${esc(w.u)}</span></div>`).join("")}</div></div>` : ""}
   <div class="two">${feld("Packung (Stück)", "g", x.g, 'type="number" min="1" inputmode="numeric"')}${feld("Vorrat (Stück)", "v", x.v, 'type="number" min="0" inputmode="numeric"')}</div>
   <label class="f"><span>Notiz</span><textarea name="note" rows="2" placeholder="z. B. mit einer Mahlzeit">${esc(x.note || "")}</textarea></label>
   <button class="cta">Speichern</button></form><button class="link" style="width:100%" data-zu>Abbrechen</button>`);
@@ -473,7 +473,11 @@ document.addEventListener("submit", e => {
   const num = v => v === "" || v == null ? null : +v, alt = S.p.find(q => q.id === id), tg = fd.getAll("tag").map(Number);
   const mn = +String(f.mn).replace(",", ".") || 1, m = MEH[f.f] ? `${mn} ${MEH[f.f][mn === 1 ? 0 : 1]}` : `${zahl(mn)} ${f.mu}`;
   const daten = { n: f.n.trim(), f: f.f, m, mn, mu: MEH[f.f] ? null : f.mu, zs, sp, tage: f.rep === "w" && tg.length < 7 ? tg : [], int: f.rep === "i" ? Math.max(2, +f.int || 2) : null, start: f.start || iso(new Date()), g: num(f.g), v: num(f.v), note: (f.note || "").trim(), w: (alt ? alt.w : vorlageW || []).map((w, i) => ({ ...w, a: Math.max(0, +fd.get("wa" + i) || 0) })) };
-  if (alt) Object.assign(alt, daten);
+  if (alt) {
+    const weg = alt.zs.filter(z => !zs.includes(z)), neuZ = zs.filter(z => !alt.zs.includes(z));
+    if (weg.length === neuZ.length) Object.values(S.log).forEach(t => weg.forEach((z, i) => { const a = id + "@" + z; if (t[a]) { t[id + "@" + neuZ[i]] = t[a]; delete t[a]; } }));
+    Object.assign(alt, daten);
+  }
   else S.p.push({ id: Date.now(), h: freieFarbe(S.p.map(q => q.h)), ...daten });
   save(); sheet(""); render(true); toast("Gespeichert");
 });
