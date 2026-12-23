@@ -104,13 +104,13 @@ let gruss = Date.now() + 8000, wpos = null;
 const montag = d => { const t = new Date(d); t.setHours(12, 0, 0, 0); t.setDate(t.getDate() - (t.getDay() + 6) % 7); return t; };
 function wochen() {
   const m0 = montag(new Date()), tageBtn = w => Array.from({ length: 7 }, (_, i) => { const t = new Date(m0); t.setDate(t.getDate() + w * 7 + i); const k = iso(t); return `<button class="day ${k === sel ? "sel" : ""} ${k === iso(new Date()) ? "jetzt" : ""}" data-day="${k}">${t.toLocaleDateString("de-DE", { weekday: "short" }).slice(0, 2)}<span class="r"><svg width="32" height="32"><circle cx="16" cy="16" r="14" stroke="var(--ln)" stroke-width="3"/>${kreis(14, 3, k <= iso(new Date()) ? quote(k) : 0, "var(--ac)")}</svg>${t.getDate()}</span></button>`; }).join("");
-  return `<div class="wwrap"><div class="weeks" id="weeks">${[-8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4].map(w => `<div class="week" data-w="${w}">${tageBtn(w)}</div>`).join("")}</div><button class="zur" data-jetzt hidden>Zur aktuellen Woche</button></div>`;
+  return `<div class="wwrap"><div class="weeks" id="weeks">${[-8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4].map(w => `<div class="week" data-w="${w}">${tageBtn(w)}</div>`).join("")}</div></div>`;
 }
 function wochenStart() {
-  const w = $("#weeks"); if (!w) return;
+  const w = $("#weeks"), zk = $("#zur"); if (!w) { zk.hidden = true; return; }
   const aktuell = 8 * w.clientWidth;
   w.scrollLeft = wpos ?? aktuell;
-  const pruef = () => { wpos = w.scrollLeft; const z = $(".zur"); if (z) z.hidden = Math.abs(w.scrollLeft - 8 * w.clientWidth) < w.clientWidth / 2; };
+  const pruef = () => { wpos = w.scrollLeft; zk.hidden = sel === iso(new Date()) && Math.abs(w.scrollLeft - 8 * w.clientWidth) < w.clientWidth / 2; };
   w.addEventListener("scroll", pruef, { passive: true }); pruef();
 }
 function streak() {
@@ -142,7 +142,7 @@ function heute() {
   TZ.forEach(([name, ico], i) => {
     const g = p.filter(x => tzIdx(mins(x.z)) === i).sort((p1, p2) => !!status(p1.k) - !!status(p2.k));
     if (!g.length) return;
-    h += `<div><h2><span class="tzh">${svg(ico, 'width="21" height="21"')}${name}</span><small>${g.filter(x => status(x.k) === "done").length} / ${g.length}</small></h2>${g.map(x => { const s = status(x.k), ende = x.sp?.[x.z] ? mins(x.sp[x.z]) : mins(x.z) + 60, spaet = istHeute && !s && ende < jetzt; return `<div class="card item ${s ? "done" : ""} ${frisch === x.k ? "fresh" : ""}" data-key="${x.k}"><span class="ico" style="--h:${x.h}">${svg(ICON[x.f])}</span><button class="grow" data-info="${x.id}" data-ikey="${x.k}"><strong>${esc(x.n)}</strong><span class="mu">${x.zeit} · ${esc(x.m)}${s === "skip" ? " · übersprungen" : spaet ? ' · <span class="late">überfällig</span>' : ""}</span></button><button class="check ${s === "done" ? "on" : s === "skip" ? "skip" : ""} ${frisch === x.k ? "fresh" : ""}" ${s === "done" ? 'aria-disabled="true"' : s ? `data-take="${x.k}"` : `data-hold="${x.k}"`} aria-label="${esc(x.n)} abhaken">${s ? "" : HR}${s === "skip" ? svg('<path d="M7 12h10"/>') : HAKEN}</button></div>`; }).join("")}</div>`;
+    h += `<div><h2><span class="tzh">${svg(ico, 'width="21" height="21"')}${name}</span><small>${g.filter(x => status(x.k) === "done").length} / ${g.length}</small></h2>${g.map(x => { const s = status(x.k), ende = x.sp?.[x.z] ? mins(x.sp[x.z]) : mins(x.z) + 60, spaet = istHeute && !s && ende < jetzt; return `<div class="card item ${s ? "done" : ""} ${frisch === x.k ? "fresh" : ""}" data-key="${x.k}"><span class="ico" style="--h:${x.h}">${svg(ICON[x.f])}</span><button class="grow" data-info="${x.id}" data-ikey="${x.k}"><strong>${esc(x.n)}</strong><span class="mu">${x.zeit} · ${esc(x.m)}${s === "skip" ? " · übersprungen" : spaet ? ' · <span class="late">überfällig</span>' : ""}</span></button><button class="check ${s === "done" ? "on" : s === "skip" ? "skip" : ""} ${frisch === x.k ? "fresh" : ""}" ${sel > iso(new Date()) ? 'disabled' : s === "done" ? 'aria-disabled="true"' : s ? `data-take="${x.k}"` : `data-hold="${x.k}"`} aria-label="${esc(x.n)} abhaken">${s ? "" : HR}${s === "skip" ? svg('<path d="M7 12h10"/>') : HAKEN}</button></div>`; }).join("")}</div>`;
   });
   return h;
 }
@@ -316,7 +316,7 @@ function render(neu) {
   document.documentElement.dataset.t = S.thema; { const hr = new Date().getHours(); document.documentElement.dataset.z = hr < 5 || hr >= 21 ? "nacht" : hr < 11 ? "morgen" : hr < 17 ? "tag" : "abend"; }
   $('meta[name="theme-color"]').content = FARBEN[S.thema][1];
   const app = $("#app");
-  app.className = tab === "plan" ? "" : neu === "tag" ? "in tag" : neu ? "in" : "";
+  app.className = tab === "plan" ? "" : neu === "tag" ? "in wechsel" : neu ? "in" : "";
   app.innerHTML = { heute, produkte, plan, dosis, mehr }[tab]();
   const nv = $("#nav"); if (!nv.children.length) nv.innerHTML = Object.entries(NAV).map(([k, [l, i]]) => `<button data-tab="${k}">${svg(i)}${l}</button>`).join("");
   [...nv.children].forEach(b => b.classList.toggle("on", b.dataset.tab === tab)); nv.style.setProperty("--i", Object.keys(NAV).indexOf(tab));
@@ -352,6 +352,7 @@ function toast(text, zurueck) {
 }
 
 function setze(id, wert, el) {
+  if (sel > iso(new Date())) return;
   const x = S.p.find(q => q.id === +id.split("@")[0]), t = S.log[sel] ||= {}, alt = t[id], vAlt = x.v;
   const neu = alt === wert || (wert === "done" && alt) ? undefined : wert;
   if (x.v != null) { if (alt === "done") x.v++; if (neu === "done" && x.v > 0) x.v--; }

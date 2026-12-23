@@ -90,7 +90,7 @@ nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
 .card.item.fresh{background-image:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--ac) 28%,transparent) 50%,transparent 70%),linear-gradient(160deg,var(--c1),var(--c2));background-size:260% 100%,100% 100%;animation:sweep 1s ease-out,ring 1s ease-out}
 @keyframes sweep{from{background-position:130% 0,0 0}to{background-position:-70% 0,0 0}}@keyframes ring{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--ac) 55%,transparent)}to{box-shadow:0 0 0 24px transparent}}
 .check.fresh{animation:pop .55s cubic-bezier(.3,1.7,.5,1)}
-.in.tag>.week,.in.tag>.top{animation:none}
+.in.wechsel>.wwrap,.in.wechsel>.top{animation:none}
 .hero.feier{animation:beat 1s cubic-bezier(.3,1.5,.5,1)}.hero.feier .arc{animation:glowp 1.3s ease-out}
 @keyframes beat{40%{transform:scale(1.045)}}@keyframes glowp{40%{filter:drop-shadow(0 0 30px var(--ac)) brightness(1.5)}}
 nav{overflow:hidden}nav button{position:relative;z-index:1;transition:color .3s,transform .12s}nav button.on{background:none}
@@ -159,7 +159,8 @@ textarea,select{-webkit-user-select:text;user-select:text}
 /* v9: Wochen, Streak, Ziele, Mehr, Katalog */
 .wwrap{margin:0}.weeks{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.weeks::-webkit-scrollbar{display:none}
 .weeks .week{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}.day.jetzt{color:var(--ac);font-weight:800}
-.zur{display:block;margin:8px auto 0;padding:7px 16px;border-radius:99px;border:1px solid var(--ac);color:var(--ac);font-size:13px;font-weight:700}
+.zur{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:11;padding:10px 18px;border-radius:99px;background:var(--ac);color:var(--on);font-size:13.5px;font-weight:800;white-space:nowrap;box-shadow:0 10px 24px -10px #000}.zur:active{transform:translateX(-50%) scale(.96)}
+.check:disabled{opacity:.3;cursor:default}
 .streak{display:flex;align-items:center;justify-content:center;gap:7px;margin:10px 0 0;font-weight:700}.streak b{font-size:22px;color:#FFB454}
 .punkt{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--h);margin-right:8px}
 .tzh.t0 svg{color:#FFB454}.tzh.t1 svg{color:#FFD166}.tzh.t2 svg{color:#FF8A65}.tzh.t3 svg{color:#8B7CFF}.tzh.t4 svg{color:#6E9BFF}
